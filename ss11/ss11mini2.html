@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quản lý sinh viên</title>
+  </head>
+  <body>
+    <script>
+      let studentList = [];
+
+      while (true) {
+        let menuOption = prompt(
+          "====== HỆ THỐNG QUẢN LÝ SINH VIÊN ======\n\n" +
+            "1. Thêm sinh viên mới\n" +
+            "2. Xem toàn bộ danh sách sinh viên\n" +
+            "3. Lọc sinh viên đủ điều kiện học bổng (GPA > 8.0)\n" +
+            "4. Cập nhật thông tin sinh viên\n" +
+            "5. Xóa sinh viên theo ID\n" +
+            "6. Kiểm tra tính hợp lệ dữ liệu\n" +
+            "7. Thống kê điểm GPA trung bình\n" +
+            "8. Chuẩn hóa tên (In hoa toàn bộ)\n" +
+            "0. Thoát chương trình\n\n" +
+            "Vui lòng nhập lựa chọn của bạn:"
+        );
+
+        if (menuOption === "0" || menuOption === null) {
+          alert("Đã thoát chương trình!");
+          break;
+        }
+
+        switch (menuOption) {
+          case "1":
+            let studentId = prompt("Nhập mã sinh viên:");
+            let fullName = prompt("Nhập họ và tên:");
+            let studentAge = Number(prompt("Nhập tuổi:"));
+            let studentGpa = Number(prompt("Nhập điểm GPA:"));
+            let studentStatus = prompt("Nhập trạng thái (active/inactive):").toLowerCase();
+
+            studentList.push({
+              studentId,
+              fullName,
+              studentAge,
+              studentGpa,
+              studentStatus,
+            });
+
+            alert("Thêm sinh viên thành công!");
+            break;
+
+          case "2":
+            if (studentList.length === 0) {
+              alert("Danh sách hiện đang trống.");
+            } else {
+              let output = "===== DANH SÁCH SINH VIÊN =====\n\n";
+
+              studentList.forEach((student) => {
+                output += 
+                  `Mã: ${student.studentId} | ` +
+                  `Tên: ${student.fullName} | ` +
+                  `Tuổi: ${student.studentAge} | ` +
+                  `GPA: ${student.studentGpa} | ` +
+                  `Trạng thái: ${student.studentStatus}\n`;
+              });
+
+              alert(output);
+            }
+            break;
+
+          case "3":
+            let scholarshipList = studentList.filter(
+              (student) => student.studentGpa > 8.0
+            );
+
+            if (scholarshipList.length === 0) {
+              alert("Không có sinh viên đủ điều kiện học bổng.");
+            } else {
+              let result = "===== DANH SÁCH HỌC BỔNG =====\n\n";
+
+              scholarshipList.forEach((student) => {
+                result += 
+                  `Mã: ${student.studentId} | ` +
+                  `Tên: ${student.fullName} | ` +
+                  `GPA: ${student.studentGpa}\n`;
+              });
+
+              alert(result);
+            }
+            break;
+
+          case "4":
+            let searchId = prompt("Nhập mã sinh viên cần cập nhật:");
+            let foundStudent = studentList.find(
+              (student) => student.studentId === searchId
+            );
+
+            if (foundStudent) {
+              let updatedName = prompt(
+                "Nhập tên mới (để trống nếu giữ nguyên):",
+                foundStudent.fullName
+              );
+
+              let updatedGpa = prompt(
+                "Nhập GPA mới (để trống nếu giữ nguyên):",
+                foundStudent.studentGpa
+              );
+
+              if (updatedName) foundStudent.fullName = updatedName;
+              if (updatedGpa) foundStudent.studentGpa = Number(updatedGpa);
+
+              alert("Cập nhật thông tin thành công!");
+            } else {
+              alert("Không tìm thấy sinh viên.");
+            }
+            break;
+
+          case "5":
+            let removeId = prompt("Nhập mã sinh viên cần xóa:");
+            let oldSize = studentList.length;
+
+            studentList = studentList.filter(
+              (student) => student.studentId !== removeId
+            );
+
+            if (studentList.length < oldSize) {
+              alert("Xóa sinh viên thành công!");
+            } else {
+              alert("Không tìm thấy sinh viên.");
+            }
+            break;
+
+          case "6":
+            if (studentList.length === 0) {
+              alert("Danh sách trống.");
+            } else {
+              let hasMinor = studentList.some(
+                (student) => student.studentAge < 18
+              );
+
+              let allActive = studentList.every(
+                (student) => student.studentStatus === "active"
+              );
+
+              alert(
+                "===== KẾT QUẢ KIỂM TRA =====\n\n" +
+                  `Có sinh viên dưới 18 tuổi?: ${hasMinor ? "CÓ" : "KHÔNG"}\n` +
+                  `Tất cả sinh viên đều active?: ${allActive ? "ĐÚNG" : "SAI"}`
+              );
+            }
+            break;
+
+          case "7":
+            if (studentList.length === 0) {
+              alert("Danh sách trống.");
+            } else {
+              let sumGpa = studentList.reduce(
+                (total, student) => total + student.studentGpa,
+                0
+              );
+
+              let avgGpa = sumGpa / studentList.length;
+
+              alert(
+                `Điểm GPA trung bình của toàn bộ sinh viên là: ${avgGpa.toFixed(2)}`
+              );
+            }
+            break;
+
+          case "8":
+            if (studentList.length === 0) {
+              alert("Danh sách trống.");
+            } else {
+              let upperCaseList = studentList.map((student) => {
+                return {
+                  ...student,
+                  fullName: student.fullName.toUpperCase(),
+                };
+              });
+
+              let normalizedOutput =
+                "===== DANH SÁCH TÊN IN HOA =====\n\n";
+
+              upperCaseList.forEach((student) => {
+                normalizedOutput += 
+                  `Mã: ${student.studentId} | Tên: ${student.fullName}\n`;
+              });
+
+              alert(normalizedOutput);
+            }
+            break;
+
+          default:
+            alert("Lựa chọn không hợp lệ. Vui lòng nhập từ 0 đến 8.");
+            break;
+        }
+      }
+    </script>
+  </body>
+</html>
